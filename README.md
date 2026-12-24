@@ -31,16 +31,16 @@
 
 ## 快速开始
 
-到 [Releases](https://github.com/ninesun99/6.12-AX3000T-OpenWrt-New/releases) 下载最新固件，刷入 `squashfs-sysupgrade` 格式即可；如果刷不上去，先刷 `initramfs-kernel`，再进后台升级为 `squashfs-sysupgrade` 格式。
+首次刷机使用 XMiR-Patcher 自动开启 SSH 并刷入固件，保留小米原厂 Bootloader 和 stock 分区，不需要手工抓 `stok`、拼 curl 命令或刷第三方 U-Boot。完整步骤见刷机教程；没有电脑时，教程里也写了手机 Termux 备选方法。
 
-- [刷机教程：解锁 SSH、刷入 U-Boot 与固件](Flash-document.md)
+- [刷机教程：XMiR-Patcher 开启 SSH 并刷入固件](Flash-document.md)
 - [刷回小米官方固件](BackXiaomi.md)
 
-> 注意：解锁 SSH 要求官方固件版本不高于 1.0.47，高于此版本请先用小米救砖工具降级。
+> 注意：多数常见原厂版本可直接开启 SSH，但并非所有版本都可以；国行 1.0.106 目前需要先降级。刷机前不要先把原厂固件升级到最新版。
 
 ## 每天自动编译
 
-- 每天北京时间 08:00 自动触发编译，成功后自动发布到 Releases，保留最新 30 个版本，发布标签为编译日期（如 `2026.11.09-0800`）
+- 每天北京时间 07:37 自动触发编译，成功后自动发布到 Releases，保留最新 30 个版本，发布标签为编译日期和时间（如 `2026.12.23-1404`）
 - 也可以在 Actions 里手动触发：打开 `Build OpenWrt` 工作流，点 `Run workflow`
 
 ## 自己定制
@@ -55,6 +55,7 @@
 - [ImmortalWrt](https://github.com/immortalwrt/immortalwrt) 与 [OpenWrt](https://github.com/openwrt/openwrt)
 - 上游源码 [chasey-dev/immortalwrt-mt798x-rebase](https://github.com/chasey-dev/immortalwrt-mt798x-rebase)
 - 工作流模板来源 [P3TERX/Actions-OpenWrt](https://github.com/P3TERX/Actions-OpenWrt)
+- 刷机工具 [XMiR-Patcher](https://github.com/openwrt-xiaomi/xmir-patcher)
 
 ## 许可证
 
