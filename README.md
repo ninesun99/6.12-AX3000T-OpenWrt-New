@@ -31,9 +31,9 @@
 
 ## 快速开始
 
-首次刷机使用 XMiR-Patcher 自动开启 SSH 并刷入固件，保留小米原厂 Bootloader 和 stock 分区，不需要手工抓 `stok`、拼 curl 命令或刷第三方 U-Boot。完整步骤见刷机教程；没有电脑时，教程里也写了手机 Termux 备选方法。
+首次刷机思路：用 XMiR-Patcher 自动开启 SSH 并备份，先刷不死 U-Boot 防砖，再进 U-Boot 后台刷本固件。简要步骤见刷机教程，仅供参考；没有电脑时也可以用手机 Termux 运行 XMiR-Patcher。
 
-- [刷机教程：XMiR-Patcher 开启 SSH 并刷入固件](Flash-document.md)
+- [刷机教程：解锁 SSH、先刷不死 U-Boot、再刷固件](Flash-document.md)
 - [刷回小米官方固件](BackXiaomi.md)
 
 > 注意：多数常见原厂版本可直接开启 SSH，但并非所有版本都可以；国行 1.0.106 目前需要先降级。刷机前不要先把原厂固件升级到最新版。
