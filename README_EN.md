@@ -31,9 +31,9 @@ OpenWrt firmware built for the Xiaomi Router AX3000T (V1), automatically compile
 
 ## Quick start
 
-For a first install, use XMiR-Patcher to enable SSH and flash the firmware automatically. This keeps Xiaomi's stock bootloader and partition layout; no manual `stok` extraction, curl commands, or third-party U-Boot are required. See the flashing guide for the full procedure, including an optional phone/Termux method when no computer is available.
+First-install outline: use XMiR-Patcher to enable SSH and back up the stock partitions, flash the failsafe U-Boot first, then install this firmware from the U-Boot web interface. See the brief flashing guide for reference; XMiR-Patcher can also run in Termux on a phone when no computer is available.
 
-- [Flashing guide: enable SSH and install with XMiR-Patcher](Flash-document.md)
+- [Flashing guide: enable SSH, flash failsafe U-Boot, then install](Flash-document.md)
 - [Restore the stock Xiaomi firmware](BackXiaomi.md)
 
 > Note: most common stock versions can enable SSH directly, but not all of them. The Chinese RD03 1.0.106 firmware currently requires a downgrade first. Do not update the stock firmware to the latest version before flashing.
