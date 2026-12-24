@@ -1,0 +1,40 @@
+name: Retry OpenWrt build on initialization failure
+
+on:
+  workflow_run:
+    workflows: ["Build OpenWrt"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    # 最多总共尝试 3 次；只处理新版工作流的运行，不接管 2026-12-24 修改前已卡住的那次。
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 3 &&
+      github.event.workflow_run.id != 51513126821 &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      - name: Re-run only when initialization failed
+        run: |
+          jobs_json="$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100")"
+          init_failed="$(printf '%s' "$jobs_json" | jq '[.jobs[] | select(.name == "build") | .steps[] | select(.name == "Initialization environment" and (.conclusion == "failure" or .conclusion == "cancelled"))] | length')"
+          compile_started="$(printf '%s' "$jobs_json" | jq '[.jobs[] | select(.name == "build") | .steps[] | select(.name == "Compile the firmware" and .conclusion != null and .conclusion != "skipped")] | length')"
+
+          if [ "$init_failed" != "1" ] || [ "$compile_started" != "0" ]; then
+            echo "Failure was not limited to initialization; not re-running."
+            exit 0
+          fi
+
+          echo "Initialization failed on attempt $RUN_ATTEMPT; re-running failed jobs on a fresh runner."
+          gh api --method POST "repos/$REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
