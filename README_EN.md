@@ -31,16 +31,16 @@ OpenWrt firmware built for the Xiaomi Router AX3000T (V1), automatically compile
 
 ## Quick start
 
-Download the latest firmware from [Releases](https://github.com/ninesun99/6.12-AX3000T-OpenWrt-New/releases) and flash the `squashfs-sysupgrade` image. If that fails, flash the `initramfs-kernel` image first, then upgrade to the `squashfs-sysupgrade` image from the web interface.
+For a first install, use XMiR-Patcher to enable SSH and flash the firmware automatically. This keeps Xiaomi's stock bootloader and partition layout; no manual `stok` extraction, curl commands, or third-party U-Boot are required. See the flashing guide for the full procedure, including an optional phone/Termux method when no computer is available.
 
-- [Flashing guide: unlock SSH, flash U-Boot and firmware](Flash-document.md)
+- [Flashing guide: enable SSH and install with XMiR-Patcher](Flash-document.md)
 - [Restore the stock Xiaomi firmware](BackXiaomi.md)
 
-> Note: unlocking SSH requires the stock firmware version to be 1.0.47 or lower. On a higher version, downgrade with Xiaomi's unbrick tool first.
+> Note: most common stock versions can enable SSH directly, but not all of them. The Chinese RD03 1.0.106 firmware currently requires a downgrade first. Do not update the stock firmware to the latest version before flashing.
 
 ## Daily automated builds
 
-- Builds run automatically every day at 08:00 Beijing time. Successful builds are published to Releases, keeping the latest 30, tagged with the build date (for example `2026.11.09-0800`).
+- Builds are scheduled every day at 07:37 Beijing time. Successful builds are published to Releases, keeping the latest 30, tagged with the build date and time (for example `2026.12.23-1404`).
 - You can also trigger a build manually in Actions: open the `Build OpenWrt` workflow and click `Run workflow`.
 
 ## Customize your own build
@@ -55,6 +55,7 @@ Download the latest firmware from [Releases](https://github.com/ninesun99/6.12-A
 - [ImmortalWrt](https://github.com/immortalwrt/immortalwrt) and [OpenWrt](https://github.com/openwrt/openwrt)
 - Upstream source [chasey-dev/immortalwrt-mt798x-rebase](https://github.com/chasey-dev/immortalwrt-mt798x-rebase)
 - Workflow template from [P3TERX/Actions-OpenWrt](https://github.com/P3TERX/Actions-OpenWrt)
+- Flashing tool [XMiR-Patcher](https://github.com/openwrt-xiaomi/xmir-patcher)
 
 ## License
 
