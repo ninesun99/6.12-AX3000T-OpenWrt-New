@@ -32,7 +32,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-22.04  # 运行环境为 Ubuntu 22.04
-    timeout-minutes: 240  # 防止任一步骤异常卡住时耗满 GitHub 默认的 360 分钟
+    timeout-minutes: 300  # 宽松上限：防止异常卡死耗满 GitHub 默认的 360 分钟
 
     steps:
     - name: Check Server Performance  # 检查服务器性能
@@ -82,33 +82,15 @@ jobs:
       uses: actions/checkout@main
 
     - name: Initialization environment
-      timeout-minutes: 35  # apt 镜像异常时快速失败并重试，避免初始化卡数小时
+      timeout-minutes: 35  # 单次给足时间；失败后由 retry workflow 换新运行器重跑
       env:
         DEBIAN_FRONTEND: noninteractive
       run: |
         apt_options=(-o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20)
         packages=(ack antlr3 asciidoc autoconf automake autopoint binutils bison build-essential bzip2 ccache clang cmake cpio curl device-tree-compiler flex gawk gcc-multilib g++-multilib gettext genisoimage git gperf haveged help2man intltool libc6-dev-i386 libelf-dev libfuse-dev libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses5-dev libncursesw5-dev libpython3-dev libreadline-dev libssl-dev libtool llvm lrzsz libnsl-dev ninja-build p7zip p7zip-full patch pkgconf python3 python3-pyelftools python3-setuptools qemu-utils rsync scons squashfs-tools subversion swig texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev)
-        install_dependencies() {
-          sudo -E timeout --signal=TERM --kill-after=30s 4m apt-get "${apt_options[@]}" update && \
-          sudo -E timeout --signal=TERM --kill-after=30s 8m apt-get "${apt_options[@]}" install -y "${packages[@]}"
-        }
-        for attempt in 1 2; do
-          echo "Initialization attempt $attempt/2"
-          if install_dependencies; then
-            break
-          fi
-          if [ "$attempt" -eq 2 ]; then
-            echo "::error::apt-get failed or timed out after 2 attempts"
-            exit 1
-          fi
-          echo "apt-get failed or timed out; repairing dpkg state before retry"
-          sudo pkill -9 -x apt-get || true
-          sudo pkill -9 -x dpkg || true
-          sudo dpkg --configure -a || true
-          sudo -E timeout --signal=TERM --kill-after=30s 3m apt-get "${apt_options[@]}" install -f -y || true
-          sleep 10
-        done
-        sudo -E timeout --signal=TERM --kill-after=30s 3m apt-get "${apt_options[@]}" autoremove --purge -y
+        sudo -E timeout --signal=TERM --kill-after=30s 5m apt-get "${apt_options[@]}" update
+        sudo -E timeout --signal=TERM --kill-after=30s 20m apt-get "${apt_options[@]}" install -y "${packages[@]}"
+        sudo -E timeout --signal=TERM --kill-after=30s 5m apt-get "${apt_options[@]}" autoremove --purge -y
         sudo apt-get clean
         sudo rm -rf /etc/apt/sources.list.d/* /usr/local/lib/android /opt/ghc /usr/share/dotnet /usr/local/graalvm /usr/local/.ghcup \
         /usr/local/share/powershell /usr/local/share/chromium /usr/local/lib/node_modules
